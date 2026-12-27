@@ -1,0 +1,28 @@
+#include "rclcpp/rclcpp.hpp"
+#include "num_msg_pkg/msg/num.hpp"
+
+using namespace std::chrono_literals;
+
+class PublisherNode : public rclcpp::Node {
+public:
+  PublisherNode() : Node("num_publisher") {
+    pub_ = this->create_publisher<num_msg_pkg::msg::Num>("num_topic", 10);
+    timer_ = this->create_wall_timer(1s, [this]() {
+      auto msg = num_msg_pkg::msg::Num();
+      msg.num1 = 10;
+      msg.num2 = 20;
+      RCLCPP_INFO(this->get_logger(), "Publishing: %d, %d", msg.num1, msg.num2);
+      pub_->publish(msg);
+    });
+  }
+private:
+  rclcpp::Publisher<num_msg_pkg::msg::Num>::SharedPtr pub_;
+  rclcpp::TimerBase::SharedPtr timer_;
+};
+
+int main(int argc, char** argv) {
+  rclcpp::init(argc, argv);
+  rclcpp::spin(std::make_shared<PublisherNode>());
+  rclcpp::shutdown();
+  return 0;
+}

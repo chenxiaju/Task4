@@ -1,0 +1,23 @@
+#include "rclcpp/rclcpp.hpp"
+#include "num_msg_pkg/msg/num.hpp"
+
+class SubscriberNode : public rclcpp::Node {
+public:
+  SubscriberNode() : Node("num_subscriber") {
+    sub_ = this->create_subscription<num_msg_pkg::msg::Num>(
+      "num_topic", 10,
+      [this](const num_msg_pkg::msg::Num::SharedPtr msg) {
+        int sum = msg->num1 + msg->num2;
+        RCLCPP_INFO(this->get_logger(), "Received: %d + %d = %d", msg->num1, msg->num2, sum);
+      });
+  }
+private:
+  rclcpp::Subscription<num_msg_pkg::msg::Num>::SharedPtr sub_;
+};
+
+int main(int argc, char** argv) {
+  rclcpp::init(argc, argv);
+  rclcpp::spin(std::make_shared<SubscriberNode>());
+  rclcpp::shutdown();
+  return 0;
+}
